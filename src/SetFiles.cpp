@@ -18,7 +18,8 @@ namespace IOD
 //   sources      merchants: "Radiant Raiment", "Khajiit caravans", "Thieves Guild", "Eorlund Gray-Mane",
 //                "Dremora Merchant", "Hestla", "Gunmar", "Baldor Iron-Shaper", "Tel Mithryn", "Sybille Stentor",
 //                "East Empire Company", "Ghorza gra-Bagol", "Dushnamub", "Niranye"; and/or gods whose shrine grants
-//                it: "Dibella", "Talos", "Sanguine", ... (the Nine Divines and the Daedric princes)
+//                it: "Dibella", "Talos", "Sanguine", ... (the Nine Divines and the Daedric princes); and/or
+//                boss chests it can be found in: "Treasure: Nordic ruins", "Treasure: Any boss chest", ...
 //                Radiant Raiment only trades clothing and jewellery: armour sets placed there never
 //                appear (the log and the settings page warn). The caravans and fences trade anything.
 //   rarity       "Common" (default), "Rare", "Legendary"

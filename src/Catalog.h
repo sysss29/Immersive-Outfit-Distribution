@@ -31,6 +31,7 @@ namespace IOD
 		std::vector<RE::TESObjectARMO*>  pieces;
 		std::vector<Source>              sources;
 		std::vector<int>                 gods;      // shrines that grant it (Gods.h)
+		std::vector<int>                 treasure;  // kinds of boss chest it can be found in (Treasure.h)
 		Offering                         offering;  // empty: the god's default for the rarity
 		Rarity                           rarity{ Rarity::kCommon };
 		std::optional<std::int32_t>      price;  // gold for the whole set
@@ -39,6 +40,7 @@ namespace IOD
 
 		[[nodiscard]] bool HasSource(Source a_source) const;
 		[[nodiscard]] bool HasGod(int a_god) const { return std::ranges::find(gods, a_god) != gods.end(); }
+		[[nodiscard]] bool HasTreasure(int a_type) const { return std::ranges::find(treasure, a_type) != treasure.end(); }
 		[[nodiscard]] bool PlayerHasAllPieces(RE::PlayerCharacter* a_player) const;
 	};
 

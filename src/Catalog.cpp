@@ -2,6 +2,7 @@
 
 #include "Gods.h"
 #include "SetEdit.h"
+#include "Treasure.h"
 
 namespace IOD
 {
@@ -260,6 +261,10 @@ namespace IOD
 						if (!set.HasGod(*god)) {
 							set.gods.push_back(*god);
 						}
+					} else if (const auto treasure = ParseTreasure(text)) {
+						if (!set.HasTreasure(*treasure)) {
+							set.treasure.push_back(*treasure);
+						}
 					} else {
 						spdlog::info("{}: source \"{}\" not supported yet, ignored", context, text);
 					}
@@ -272,7 +277,7 @@ namespace IOD
 					spdlog::warn("{}: offering can't be used; the god's default applies", context);
 				}
 			}
-			if (set.sources.empty() && set.gods.empty()) {
+			if (set.sources.empty() && set.gods.empty() && set.treasure.empty()) {
 				spdlog::info("{}: no usable source, not distributed", context);
 				continue;
 			}

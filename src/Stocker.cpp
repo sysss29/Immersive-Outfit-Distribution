@@ -273,6 +273,7 @@ namespace IOD
 				};
 				swap(state.owned);
 				swap(state.announced);
+				swap(state.treasurePlaced);
 				for (auto& [faction, ids] : state.allocation) {
 					std::ranges::replace(ids, set.legacyId, set.id);
 				}

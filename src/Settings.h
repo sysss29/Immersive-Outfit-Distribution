@@ -9,6 +9,7 @@ namespace IOD
 		bool arrivalMessage{ true };       // "New arrivals at ..." when talking to a restocked vendor
 		bool guaranteeOnePerVendor{ false };  // testing aid: every vendor draws at least one set
 		bool balanceByMod{ true };            // each armour mod gets the same chance in the draw
+		int  treasureChance{ 25 };            // % chance a boss chest opened for the first time holds a set
 
 		static Settings& Get();
 		void             Load();

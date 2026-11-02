@@ -86,6 +86,8 @@ namespace IOD::Papyrus
 						if (TradeCount(resolved.pieces, *source).first == 0) {
 							return fmt::format("never at {}", SourceName(*source));
 						}
+					} else if (s.is_string() && ParseTreasure(s.get<std::string>())) {
+						sold = true;
 					} else if (const auto god = s.is_string() ? ParseGod(s.get<std::string>()) : std::nullopt) {
 						sold = true;
 						if (!Shrines::GetSingleton()->HasShrine(*god)) {
@@ -320,6 +322,10 @@ namespace IOD::Papyrus
 					d.reqPerk = 0;  // a different tree: start at its first perk
 				}
 				d.reqSkill = std::clamp(a_value, 0, static_cast<int>(kSkills.size()) - 1);
+			} else if (field == "toggletreasure") {
+				if (a_value >= 0 && a_value < static_cast<int>(kTreasureTypes.size())) {
+					d.treasure[static_cast<std::size_t>(a_value)] = !d.treasure[static_cast<std::size_t>(a_value)];
+				}
 			} else if (field == "togglegod") {  // ShrineChoices index: add or remove that god
 				if (a_value >= 0 && a_value < static_cast<int>(kGods.size())) {
 					d.gods[static_cast<std::size_t>(a_value)] = !d.gods[static_cast<std::size_t>(a_value)];
@@ -344,7 +350,7 @@ namespace IOD::Papyrus
 				d.inherit[kInheritRarity] = false;
 			} else if (field == "price") {
 				d.inherit[kInheritPrice] = false;
-			} else if (field == "togglegod" || field == "god") {
+			} else if (field == "togglegod" || field == "god" || field == "toggletreasure") {
 				d.inherit[kInheritSources] = false;
 			} else if (field.starts_with("req")) {
 				d.inherit[kInheritRequirement] = false;
@@ -403,6 +409,15 @@ namespace IOD::Papyrus
 					}
 				}
 				return text;
+			}
+			if (field == "treasure") {  // "Nordic ruins, Mage lairs" or "none"
+				std::string text;
+				for (std::size_t t = 0; t < kTreasureTypes.size(); ++t) {
+					if (d.treasure[t]) {
+						text += (text.empty() ? "" : ", ") + std::string(kTreasureTypes[t]);
+					}
+				}
+				return Safe(text.empty() ? "none" : text);
 			}
 			if (field == "shrines") {  // "Mara, Sanguine" or "none"
 				std::string text;
@@ -540,6 +555,26 @@ namespace IOD::Papyrus
 			return out;
 		}
 
+		std::vector<String> TreasureChoices(Tag*, std::int32_t a_index)
+		{
+			std::scoped_lock    lock(Lock());
+			std::vector<String> out;
+			Draft               d;
+			const bool          loaded = Load(d, a_index);
+			for (std::size_t t = 0; t < kTreasureTypes.size(); ++t) {
+				out.emplace_back(Safe(fmt::format("{}{}", loaded && d.treasure[t] ? "[x] " : "[  ] ", kTreasureTypes[t])));
+			}
+			return out;
+		}
+
+		std::int32_t TreasureChance(Tag*) { return Settings::Get().treasureChance; }
+
+		void SetTreasureChance(Tag*, std::int32_t a_value)
+		{
+			Settings::Get().treasureChance = std::clamp(a_value, 0, 100);
+			Settings::Get().Save();
+		}
+
 		void ReloadFiles(Tag*)
 		{
 			std::scoped_lock lock(Lock());
@@ -567,6 +602,9 @@ namespace IOD::Papyrus
 			a_vm->RegisterFunction("ReloadFiles", kScript, ReloadFiles);
 			a_vm->RegisterFunction("PerkChoices", kScript, PerkChoices);
 			a_vm->RegisterFunction("ShrineChoices", kScript, ShrineChoices);
+			a_vm->RegisterFunction("TreasureChoices", kScript, TreasureChoices);
+			a_vm->RegisterFunction("TreasureChance", kScript, TreasureChance);
+			a_vm->RegisterFunction("SetTreasureChance", kScript, SetTreasureChance);
 			a_vm->RegisterFunction("Blessing", kScript, Blessing);
 			a_vm->RegisterFunction("ShrineLines", kScript, ShrineLines);
 			spdlog::info("Papyrus functions registered for the MCM");

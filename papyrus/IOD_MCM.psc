@@ -39,6 +39,8 @@ Int oReqFaction = -1
 Int oReqGod = -1
 Int oReqPerk = -1
 Int oShrine = -1
+Int oTreasure = -1
+Int oTreasureChance = -1
 Int oReqQuest = -1
 Int oReqRef = -1
 Int oReload = -1
@@ -103,6 +105,8 @@ Function ClearIds()
 	oReqGod = -1
 	oReqPerk = -1
 	oShrine = -1
+	oTreasure = -1
+	oTreasureChance = -1
 	oReqQuest = -1
 	oReqRef = -1
 	oReload = -1
@@ -186,6 +190,8 @@ Function ShowEditor()
 	EndWhile
 	AddHeaderOption("Granted at shrines")
 	oShrine = AddMenuOption("Shrines", IOD_Native.GetText(s, "shrines"))
+	AddHeaderOption("Found as treasure")
+	oTreasure = AddMenuOption("Boss chests", IOD_Native.GetText(s, "treasure"))
 	AddHeaderOption("Pieces")
 	oPieces = AddTextOption("" + IOD_Native.GetInt(s, "pieces") + " pieces", "highlight to list")
 	AddTextOption("Add or remove pieces: F1", "", OPTION_FLAG_DISABLED)
@@ -309,6 +315,8 @@ Function ShowSettings()
 	AddHeaderOption("Vendors")
 	oArrival = AddToggleOption("New arrivals message", IOD_Native.GetSetting("arrival"))
 	oBalance = AddToggleOption("Balance the draw between mods", IOD_Native.GetSetting("balance"))
+	AddHeaderOption("Treasure")
+	oTreasureChance = AddSliderOption("Chance in a new boss chest", IOD_Native.TreasureChance(), "{0}%")
 	AddHeaderOption("Testing")
 	oGuarantee = AddToggleOption("A set at every vendor", IOD_Native.GetSetting("guarantee"))
 EndFunction
@@ -411,7 +419,12 @@ Event OnOptionSelect(Int aiOption)
 EndEvent
 
 Event OnOptionSliderOpen(Int aiOption)
-	If aiOption == oPrice
+	If aiOption == oTreasureChance
+		SetSliderDialogStartValue(IOD_Native.TreasureChance())
+		SetSliderDialogDefaultValue(25)
+		SetSliderDialogRange(0, 100)
+		SetSliderDialogInterval(5)
+	ElseIf aiOption == oPrice
 		SetSliderDialogStartValue(IOD_Native.GetInt(selected, "price"))
 		SetSliderDialogDefaultValue(1000)
 		SetSliderDialogRange(0, 20000)
@@ -440,7 +453,10 @@ Event OnOptionSliderOpen(Int aiOption)
 EndEvent
 
 Event OnOptionSliderAccept(Int aiOption, Float afValue)
-	If aiOption == oPrice
+	If aiOption == oTreasureChance
+		IOD_Native.SetTreasureChance(afValue as Int)
+		SetSliderOptionValue(aiOption, IOD_Native.TreasureChance(), "{0}%")
+	ElseIf aiOption == oPrice
 		Report(IOD_Native.SetInt(selected, "price", afValue as Int))
 		SetSliderOptionValue(aiOption, IOD_Native.GetInt(selected, "price"), "{0} gold")
 	ElseIf aiOption == oReqValue
@@ -461,6 +477,10 @@ Event OnOptionMenuOpen(Int aiOption)
 	ElseIf aiOption == oReqSkill
 		SetMenuDialogOptions(ListOf("skills"))
 		SetMenuDialogStartIndex(IOD_Native.GetInt(selected, "reqskill"))
+		SetMenuDialogDefaultIndex(0)
+	ElseIf aiOption == oTreasure
+		SetMenuDialogOptions(IOD_Native.TreasureChoices(selected))
+		SetMenuDialogStartIndex(0)
 		SetMenuDialogDefaultIndex(0)
 	ElseIf aiOption == oShrine
 		SetMenuDialogOptions(IOD_Native.ShrineChoices(selected))
@@ -495,6 +515,8 @@ Event OnOptionMenuAccept(Int aiOption, Int aiIndex)
 		Report(IOD_Native.SetInt(selected, "reqtype", aiIndex))
 	ElseIf aiOption == oReqSkill
 		Report(IOD_Native.SetInt(selected, "reqskill", aiIndex))
+	ElseIf aiOption == oTreasure
+		Report(IOD_Native.SetInt(selected, "toggletreasure", aiIndex))
 	ElseIf aiOption == oShrine
 		Report(IOD_Native.SetInt(selected, "togglegod", aiIndex))
 	ElseIf aiOption == oReqPerk
@@ -546,6 +568,10 @@ Event OnOptionHighlight(Int aiOption)
 		Else
 			SetInfoText(offering)
 		EndIf
+	ElseIf aiOption == oTreasure
+		SetInfoText("Pick a kind of boss chest to add or remove. The first time you open such a chest, it may hold this set; it is found once.")
+	ElseIf aiOption == oTreasureChance
+		SetInfoText("How likely a boss chest you open for the first time holds one of the sets set as treasure for that kind of chest.")
 	ElseIf aiOption == oPieces
 		SetInfoText(IOD_Native.GetText(selected, "pieces"))
 	ElseIf aiOption == oUnique

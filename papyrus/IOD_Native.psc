@@ -32,6 +32,10 @@ Function ReloadFiles() Global Native
 String[] Function PerkChoices(Int aiSet) Global Native
 ; every god, "[x] Mara" when the set is granted at Mara's shrine; SetInt "togglegod" toggles one
 String[] Function ShrineChoices(Int aiSet) Global Native
+; boss chests: "[x] Nordic ruins"...; SetInt "toggletreasure" toggles one; text "treasure"
+String[] Function TreasureChoices(Int aiSet) Global Native
+Int Function TreasureChance() Global Native
+Function SetTreasureChance(Int aiPercent) Global Native
 
 ; Shrines: current blessing ("none" or a god) and one "God|status" line per god with sets. Set field "god": 0 none, 1.. god + 1, -1 several (edit in F1); text "offering".
 String Function Blessing() Global Native

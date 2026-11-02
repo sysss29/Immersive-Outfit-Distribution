@@ -6,7 +6,7 @@ namespace IOD
 	{
 		constexpr std::uint32_t kUniqueID = 'IOD1';
 		constexpr std::uint32_t kRecord = 'IODS';
-		constexpr std::uint32_t kVersion = 4;  // 2: + blessing, offering cooldowns; 3: + noticed statues; 4: + announced gifts
+		constexpr std::uint32_t kVersion = 5;  // 5: + treasure  // 2: + blessing, offering cooldowns; 3: + noticed statues; 4: + announced gifts
 
 		template <class T>
 		bool Write(SKSE::SerializationInterface* a_intfc, const T& a_value)
@@ -75,6 +75,14 @@ namespace IOD
 			}
 			ok = ok && Write(a_intfc, static_cast<std::uint32_t>(s.announced.size()));
 			for (const auto& id : s.announced) {
+				ok = ok && WriteString(a_intfc, id);
+			}
+			ok = ok && Write(a_intfc, static_cast<std::uint32_t>(s.openedChests.size()));
+			for (const auto chest : s.openedChests) {
+				ok = ok && Write(a_intfc, chest);
+			}
+			ok = ok && Write(a_intfc, static_cast<std::uint32_t>(s.treasurePlaced.size()));
+			for (const auto& id : s.treasurePlaced) {
 				ok = ok && WriteString(a_intfc, id);
 			}
 			if (!ok) {
@@ -160,6 +168,25 @@ namespace IOD
 						}
 					}
 				}
+				if (version >= 5) {
+					ok = ok && Read(a_intfc, count);
+					for (std::uint32_t i = 0; ok && i < count; ++i) {
+						RE::FormID chest = 0;
+						RE::FormID resolved = 0;
+						ok = Read(a_intfc, chest);
+						if (ok && a_intfc->ResolveFormID(chest, resolved)) {
+							s.openedChests.insert(resolved);
+						}
+					}
+					ok = ok && Read(a_intfc, count);
+					for (std::uint32_t i = 0; ok && i < count; ++i) {
+						std::string id;
+						ok = ReadString(a_intfc, id);
+						if (ok) {
+							s.treasurePlaced.insert(std::move(id));
+						}
+					}
+				}
 				if (!ok) {
 					spdlog::error("Save data was incomplete; starting fresh");
 					s.Reset();
@@ -191,6 +218,8 @@ namespace IOD
 		lastOffering.clear();
 		noticed.clear();
 		announced.clear();
+		openedChests.clear();
+		treasurePlaced.clear();
 	}
 
 	void State::Register()

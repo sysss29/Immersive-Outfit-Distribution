@@ -2,6 +2,7 @@
 
 #include "Gods.h"
 #include "Sources.h"
+#include "Treasure.h"
 
 // Set editing shared by the F1 page and the MCM: a Draft holds one set's fields, loaded from and
 // saved to the set files. Callers hold Edit::Lock() while using SetFiles or a Draft.
@@ -105,6 +106,7 @@ namespace IOD::Edit
 		std::vector<std::string> pieces;
 		std::array<bool, kAllSources.size()> sources{};
 		std::array<bool, kGods.size()> gods{};  // shrines that grant it
+		std::array<bool, kTreasureTypes.size()> treasure{};  // boss chests it can be found in
 		bool                     ownOffering{ false };  // false: the god's default for the rarity
 		struct OfferingLine
 		{

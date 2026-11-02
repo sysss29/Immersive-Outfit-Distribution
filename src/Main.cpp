@@ -7,6 +7,7 @@
 #include "Sources.h"
 #include "State.h"
 #include "Stocker.h"
+#include "Treasure.h"
 #include "UI.h"
 
 namespace
@@ -45,6 +46,8 @@ namespace
 			IOD::Shrines::GetSingleton()->Load();
 			IOD::Shrines::GetSingleton()->Install();
 			IOD::Shrines::StartWatching();
+			IOD::Treasure::GetSingleton()->Load();
+			IOD::Treasure::GetSingleton()->Install();
 			IOD::UI::Register();
 		} else if (a_message->type == SKSE::MessagingInterface::kPostLoadGame ||
 				   a_message->type == SKSE::MessagingInterface::kNewGame) {
@@ -57,7 +60,7 @@ SKSEPluginLoad(const SKSE::LoadInterface* a_skse)
 {
 	SKSE::Init(a_skse);
 	InitLogging();
-	spdlog::info("Immersive Outfit Distribution 0.8.0 on Skyrim {}", REL::Module::get().version().string());
+	spdlog::info("Immersive Outfit Distribution 0.9.0 on Skyrim {}", REL::Module::get().version().string());
 
 	IOD::State::Register();
 	IOD::Papyrus::Install();

@@ -25,6 +25,7 @@ namespace IOD
 			arrivalMessage = root.value("arrivalMessage", arrivalMessage);
 			guaranteeOnePerVendor = root.value("guaranteeOnePerVendor", guaranteeOnePerVendor);
 			balanceByMod = root.value("balanceByMod", balanceByMod);
+			treasureChance = std::clamp(root.value("treasureChance", treasureChance), 0, 100);
 			spdlog::info("Settings: arrival message {}, at least one set per vendor {}", arrivalMessage, guaranteeOnePerVendor);
 		} catch (const std::exception& e) {
 			spdlog::error("Settings file is not valid JSON ({}); using defaults", e.what());
@@ -37,6 +38,7 @@ namespace IOD
 			{ "arrivalMessage", arrivalMessage },
 			{ "guaranteeOnePerVendor", guaranteeOnePerVendor },
 			{ "balanceByMod", balanceByMod },
+			{ "treasureChance", treasureChance },
 		};
 		std::ofstream out{ std::filesystem::path{ kPath }, std::ios::trunc };
 		if (!out) {

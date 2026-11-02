@@ -14,6 +14,8 @@ namespace IOD
 		std::map<std::int32_t, float>                  lastOffering;    // unused since 0.4.1 (no cooldown); kept in saves
 		std::set<std::int32_t>                         noticed;         // gods whose statue has hinted at its sets
 		std::set<std::string>                          announced;       // Divine gifts whose deed has been announced
+		std::set<RE::FormID>                           openedChests;    // boss chests that have rolled for treasure
+		std::set<std::string>                          treasurePlaced;  // sets already placed in a chest
 
 		static State& Get();
 		static void   Register();  // SKSE serialization callbacks

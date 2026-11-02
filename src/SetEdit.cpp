@@ -577,6 +577,8 @@ namespace IOD::Edit
 					a_draft.sources[static_cast<std::size_t>(*source)] = true;
 				} else if (const auto god = s.is_string() ? ParseGod(s.get<std::string>()) : std::nullopt) {
 					a_draft.gods[static_cast<std::size_t>(*god)] = true;
+				} else if (const auto chest = s.is_string() ? ParseTreasure(s.get<std::string>()) : std::nullopt) {
+					a_draft.treasure[static_cast<std::size_t>(*chest)] = true;
 				}
 			}
 		}
@@ -735,6 +737,11 @@ namespace IOD::Edit
 		for (std::size_t god = 0; god < kGods.size(); ++god) {
 			if (a_draft.gods[god]) {
 				sources.push_back(kGods[god]);
+			}
+		}
+		for (std::size_t type = 0; type < kTreasureTypes.size(); ++type) {
+			if (a_draft.treasure[type]) {
+				sources.push_back(TreasureSource(static_cast<int>(type)));
 			}
 		}
 		entry["sources"] = sources;

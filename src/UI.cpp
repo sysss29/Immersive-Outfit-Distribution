@@ -224,7 +224,7 @@ namespace IOD::UI
 				}
 			}
 
-			const auto sourcesBefore = std::pair{ d.sources, d.gods };
+			const auto sourcesBefore = std::tuple{ d.sources, d.gods, d.treasure };
 			ImGui::Text("Sold at:");
 			InheritTag(d, kInheritSources);
 			for (const auto source : kAllSources) {
@@ -333,7 +333,23 @@ namespace IOD::UI
 				ImGui::TreePop();
 			}
 
-			if (std::pair{ d.sources, d.gods } != sourcesBefore) {
+			int treasureCount = 0;
+			for (const bool on : d.treasure) {
+				treasureCount += on ? 1 : 0;
+			}
+			const auto treasureLabel = fmt::format("Found as treasure ({})###treasure", treasureCount);
+			if (ImGui::TreeNode(treasureLabel.c_str())) {
+				ImGui::TextDisabled("The first time you open a boss chest of that kind, it may hold this set (chance in Settings). Found once.");
+				for (int type = 0; type < static_cast<int>(kTreasureTypes.size()); ++type) {
+					ImGui::PushID(5000 + type);
+					if (ImGui::Checkbox(kTreasureTypes[static_cast<std::size_t>(type)], &d.treasure[static_cast<std::size_t>(type)])) {
+						d.dirty = true;
+					}
+					ImGui::PopID();
+				}
+				ImGui::TreePop();
+			}
+			if (std::tuple{ d.sources, d.gods, d.treasure } != sourcesBefore) {
 				d.inherit[kInheritSources] = false;
 			}
 
@@ -686,6 +702,8 @@ namespace IOD::UI
 									if (warning.empty() && TradeCount(resolved.pieces, *source).first == 0 && !resolved.pieces.empty()) {
 										warning = fmt::format("never at {}", SourceName(*source));
 									}
+								} else if (const auto chest = s.is_string() ? ParseTreasure(s.get<std::string>()) : std::nullopt) {
+									where += (where.empty() ? "" : ", ") + TreasureSource(*chest);
 								} else if (const auto god = s.is_string() ? ParseGod(s.get<std::string>()) : std::nullopt) {
 									where += (where.empty() ? "" : ", ") + std::string(GodName(*god));
 									if (warning.empty() && !Shrines::GetSingleton()->HasShrine(*god)) {
@@ -1147,6 +1165,8 @@ namespace IOD::UI
 			if (ImGui::IsItemHovered()) {
 				ImGui::SetTooltip("Each mod gets the same chance, however many sets it has; within a mod, rarity decides.");
 			}
+			ImGui::SetNextItemWidth(200.0f);
+			changed |= ImGui::SliderInt("Treasure chance (first opening of a boss chest)", &settings.treasureChance, 0, 100, "%d%%");
 			changed |= ImGui::Checkbox("Testing: every vendor gets at least one set per period", &settings.guaranteeOnePerVendor);
 			ImGui::TextDisabled("Applies from the next draw (or press \"Redraw now\" under Vendors).");
 			if (changed) {
