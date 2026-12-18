@@ -560,7 +560,10 @@ namespace IOD::UI
 				if (remove) {
 					// An outfit record can't lose a piece: switch the set to an explicit piece list.
 					if (!d.outfit.empty()) {
-						d.pieces.clear();
+						std::erase_if(d.pieces, [](const std::string& a_ref) {
+							auto* form = LookupFormString(a_ref);
+							return !(form && form->As<RE::TESObjectWEAP>());  // keep weapons
+						});
 						for (auto* armor : resolved.pieces) {
 							d.pieces.push_back(FormString(armor));
 						}

@@ -74,7 +74,7 @@ namespace IOD
 
 		void Grant(RE::PlayerCharacter* a_player, const OutfitSet& a_set)
 		{
-			for (auto* piece : a_set.pieces) {
+			for (auto* piece : a_set.Items()) {
 				a_player->AddObjectToContainer(piece, nullptr, 1, nullptr);
 			}
 			State::Get().owned.insert(a_set.id);

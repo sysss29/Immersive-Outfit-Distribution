@@ -138,14 +138,22 @@ namespace IOD
 
 	bool OutfitSet::PlayerHasAllPieces(RE::PlayerCharacter* a_player) const
 	{
-		if (!a_player || pieces.empty()) {
+		const auto items = pieces.empty() ? Items() : std::vector<RE::TESBoundObject*>(pieces.begin(), pieces.end());
+		if (!a_player || items.empty()) {
 			return false;
 		}
 		auto counts = a_player->GetInventoryCounts();
-		return std::ranges::all_of(pieces, [&](RE::TESObjectARMO* a_piece) {
+		return std::ranges::all_of(items, [&](RE::TESBoundObject* a_piece) {
 			const auto it = counts.find(a_piece);
 			return it != counts.end() && it->second > 0;
 		});
+	}
+
+	std::vector<RE::TESBoundObject*> OutfitSet::Items() const
+	{
+		std::vector<RE::TESBoundObject*> items(pieces.begin(), pieces.end());
+		items.insert(items.end(), weapons.begin(), weapons.end());
+		return items;
 	}
 
 	Catalog& Catalog::GetSingleton()
@@ -238,14 +246,19 @@ namespace IOD
 					const auto ref = piece.is_string() ? piece.get<std::string>() : std::string{};
 					auto* form = LookupFormString(ref);
 					auto* armor = form ? form->As<RE::TESObjectARMO>() : nullptr;
+					auto* weapon = form ? form->As<RE::TESObjectWEAP>() : nullptr;
 					if (armor) {
 						AddPiece(set, armor);
+					} else if (weapon) {
+						if (std::ranges::find(set.weapons, weapon) == set.weapons.end()) {
+							set.weapons.push_back(weapon);
+						}
 					} else {
 						spdlog::info("{}: piece {} not loaded", context, ref);
 					}
 				}
 			}
-			if (set.pieces.empty()) {
+			if (set.pieces.empty() && set.weapons.empty()) {
 				spdlog::info("{}: skipped, none of its pieces are loaded (mod not installed?)", context);
 				continue;
 			}
@@ -303,7 +316,11 @@ namespace IOD
 			}
 			set.unique = entry.value("unique", true);
 
-			spdlog::info("{}: {} piece(s), {} vendor source(s), {} shrine(s)", context, set.pieces.size(), set.sources.size(), set.gods.size());
+			if (set.weapons.empty()) {
+				spdlog::info("{}: {} piece(s), {} vendor source(s), {} shrine(s)", context, set.pieces.size(), set.sources.size(), set.gods.size());
+			} else {
+				spdlog::info("{}: {} piece(s) + {} weapon(s), {} vendor source(s), {} shrine(s)", context, set.pieces.size(), set.weapons.size(), set.sources.size(), set.gods.size());
+			}
 			_sets.push_back(std::move(set));
 		}
 	}

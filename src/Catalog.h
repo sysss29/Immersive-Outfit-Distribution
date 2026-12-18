@@ -29,6 +29,7 @@ namespace IOD
 		std::string                      legacyId;  // "<file stem>/<name>": the id saves made before 0.6.0 use
 		std::string                      name;
 		std::vector<RE::TESObjectARMO*>  pieces;
+		std::vector<RE::TESObjectWEAP*>  weapons;  // carried along with the pieces (sold, granted, found together)
 		std::vector<Source>              sources;
 		std::vector<int>                 gods;      // shrines that grant it (Gods.h)
 		std::vector<int>                 treasure;  // kinds of boss chest it can be found in (Treasure.h)
@@ -41,7 +42,8 @@ namespace IOD
 		[[nodiscard]] bool HasSource(Source a_source) const;
 		[[nodiscard]] bool HasGod(int a_god) const { return std::ranges::find(gods, a_god) != gods.end(); }
 		[[nodiscard]] bool HasTreasure(int a_type) const { return std::ranges::find(treasure, a_type) != treasure.end(); }
-		[[nodiscard]] bool PlayerHasAllPieces(RE::PlayerCharacter* a_player) const;
+		[[nodiscard]] bool PlayerHasAllPieces(RE::PlayerCharacter* a_player) const;  // armour pieces only
+		[[nodiscard]] std::vector<RE::TESBoundObject*> Items() const;            // pieces, then weapons
 	};
 
 	// Loads every *.json file in Data/SKSE/Plugins/ImmersiveOutfitDistribution/. Sets whose

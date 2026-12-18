@@ -54,7 +54,8 @@ namespace IOD
 			}
 			for (const auto& id : it->second) {
 				if (const auto* set = Catalog::GetSingleton().Find(id)) {
-					pieces.insert(pieces.end(), set->pieces.begin(), set->pieces.end());
+					const auto items = set->Items();
+					pieces.insert(pieces.end(), items.begin(), items.end());
 				}
 			}
 			return pieces;
@@ -71,7 +72,8 @@ namespace IOD
 		{
 			std::unordered_set<RE::TESBoundObject*> pieces;
 			for (const auto& set : Catalog::GetSingleton().Sets()) {
-				pieces.insert(set.pieces.begin(), set.pieces.end());
+				const auto items = set.Items();
+				pieces.insert(items.begin(), items.end());
 			}
 			auto counts = a_chest->GetInventoryCounts([&](RE::TESBoundObject& a_object) { return pieces.contains(&a_object); });
 			for (const auto& [object, count] : counts) {
@@ -129,7 +131,22 @@ namespace IOD
 	// at a vendor only if every piece is one that vendor trades.
 	bool Stocker::CanTrade(const OutfitSet& a_set, RE::TESFaction* a_faction)
 	{
-		return CanTradePieces(a_set.pieces, a_faction);
+		if (!CanTradePieces(a_set.pieces, a_faction)) {
+			return false;
+		}
+		// Weapons: listed by their own vendor keywords (VendorItemWeapon...), no clothing fallback.
+		auto* list = a_faction ? a_faction->vendorData.vendorSellBuyList : nullptr;
+		if (!list || a_set.weapons.empty()) {
+			return true;
+		}
+		const bool excluding = a_faction->vendorData.vendorValues.notBuySell;
+		return std::ranges::all_of(a_set.weapons, [&](RE::TESObjectWEAP* a_weapon) {
+			const bool listed = std::ranges::any_of(list->forms, [&](RE::TESForm* a_form) {
+				auto* keyword = a_form ? a_form->As<RE::BGSKeyword>() : nullptr;
+				return keyword && a_weapon->HasKeyword(keyword);
+			});
+			return listed != excluding;
+		});
 	}
 
 	bool Stocker::CanTradePieces(const std::vector<RE::TESObjectARMO*>& a_pieces, RE::TESFaction* a_faction)

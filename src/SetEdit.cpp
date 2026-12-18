@@ -452,7 +452,9 @@ namespace IOD::Edit
 			auto* form = LookupFormString(ref);
 			auto* armor = form ? form->As<RE::TESObjectARMO>() : nullptr;
 			if (!armor) {
-				++out.missing;
+				if (!(form && form->As<RE::TESObjectWEAP>())) {
+					++out.missing;  // a weapon is carried along, not missing
+				}
 			} else if (std::ranges::find(out.pieces, armor) == out.pieces.end()) {
 				out.pieces.push_back(armor);
 			}
