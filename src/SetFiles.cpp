@@ -14,7 +14,7 @@ namespace IOD
 // Per set:
 //   name         required, unique within this file
 //   outfit       an outfit record the mod defines (all its armour pieces are used), and/or
-//   pieces       a list of armour records
+//   pieces       a list of armour records (weapons too: they come with the set)
 //   sources      merchants: "Radiant Raiment", "Khajiit caravans", "Thieves Guild", "Eorlund Gray-Mane",
 //                "Dremora Merchant", "Hestla", "Gunmar", "Baldor Iron-Shaper", "Tel Mithryn", "Sybille Stentor",
 //                "East Empire Company", "Ghorza gra-Bagol", "Dushnamub", "Niranye"; and/or gods whose shrine grants

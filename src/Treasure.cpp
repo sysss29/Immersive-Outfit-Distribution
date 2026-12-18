@@ -148,7 +148,7 @@ namespace IOD
 		}
 		std::discrete_distribution<std::size_t> pick(weights.begin(), weights.end());
 		const auto*                             found = pool[pick(rng)];
-		for (auto* piece : found->pieces) {
+		for (auto* piece : found->Items()) {
 			chest->AddObjectToContainer(piece, nullptr, 1, nullptr);
 		}
 		state.treasurePlaced.insert(found->id);
